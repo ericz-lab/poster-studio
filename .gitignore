@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+data/
+.data/
+*.db
+*.db-*
+node_modules/
+*.spaceapp

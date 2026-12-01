@@ -2,22 +2,49 @@
 # (docs/app-packages.md, spec 2). Change it here, then `space app build poster-studio`.
 spec: 2
 name: poster-studio
-version: 0.1.0
+version: 0.1.1
 title: Poster Studio
 description: Design posters, social covers, and visual cards with AI art, curated typography presets, live layout controls, and crisp PNG export.
 icon: icon.svg
+repo: https://github.com/ericz-lab/poster-studio.git
+i18n:
+  zh:
+    title: 海报工坊
+    description: 轻量化高审美海报与封面排版工作台，支持 AI 文案配图、精选视觉模板、实时排版与高清 PNG/SVG 导出。
+    widgets:
+      recent:
+        title: 海报工坊 · 最近作品
 requires:
   spaceApi: 1
   bun: 1.3.0
 offline:
-  features: [Everything]
-  online: []
-# The app's own process: ai-space gives it PORT and starts it when someone opens it.
+  features:
+    - Design and edit posters locally
+    - Export high-DPI PNG and SVG
+    - Manage saved poster gallery
+  online:
+    - AI copywriting and layout direction
+    - AI background artwork generation
+model:
+  default: codex/intermediate
+  tags:
+    copy: codex/junior
+    poster-art: codex/intermediate
+widgets:
+  - name: recent
+    title: Poster Studio · Recent
+    kind: items
+    source: /api/widget
+    size: 2x1
+    refresh: 60s
+backup:
+  include:
+    - databases
+    - files
 launch:
   kind: process
   runtime: bun
   entry: server.ts
   mode: on-demand
-  idleTimeoutMs: 300000
+  idleTimeoutMs: 1800000
   health: /healthz
-# Add sections from docs/app-spec.md as the app needs them: agents, widgets, tasks, storage, ...

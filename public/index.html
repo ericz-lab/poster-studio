@@ -22,14 +22,25 @@
     <link rel="stylesheet" href="./style.css" />
     <!-- Time in use for the panel (docs/usage.md). Added at run time: the bundler cannot resolve /_space/. -->
     <script>(function(){var s=document.createElement("script");s.src="/_space/usage.js";s.defer=true;document.head.appendChild(s)})()</script>
-    <!-- The space's Fix this button (docs/feedback.md): shows only when Settings → Fix this turns it on for this app. -->
+    <!-- The space's Fix this button (docs/feedback.md): shows only when Settings -> Fix this turns it on for this app. -->
     <script>(function(){var s=document.createElement("script");s.src="/_space/feedback.js";s.defer=true;document.head.appendChild(s)})()</script>
   </head>
   <body>
-    <!-- Full-bleed: the bar and main fill the window; nothing frames the app. -->
     <header class="bar">
-      <img class="logo" src="../icon.svg" alt="" />
-      <h1 data-i18n="title"></h1>
+      <div class="brand">
+        <img class="logo" src="../icon.svg" alt="" />
+        <div class="brand-meta">
+          <h1 data-i18n="title"></h1>
+          <span class="save-pill" id="saveStatus" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="bar-actions">
+        <button type="button" class="btn btn-ghost" id="btnNew" data-i18n="newPoster"></button>
+        <button type="button" class="btn btn-ink" id="btnExportSvg" data-i18n="exportSvg"></button>
+        <button type="button" class="btn btn-accent" id="btnExportPng" data-i18n="exportPng"></button>
+      </div>
+
       <div class="prefs">
         <div class="seg" role="group" id="langs">
           <button type="button" data-lang="zh" lang="zh-CN">中</button>
@@ -38,9 +49,236 @@
         <button type="button" class="theme" id="theme"></button>
       </div>
     </header>
-    <main>
-      <p id="message" data-i18n="loading"></p>
+
+    <nav class="mobile-nav" id="mobileNav" data-i18n-aria="ariaWorkspace">
+      <button type="button" data-pane="stage" aria-pressed="true" data-i18n="paneStage"></button>
+      <button type="button" data-pane="inspector" aria-pressed="false" data-i18n="paneEditor"></button>
+      <button type="button" data-pane="gallery" aria-pressed="false" data-i18n="paneGallery"></button>
+    </nav>
+
+    <main class="studio" data-active-pane="stage" id="studio">
+      <!-- Left Inspector: AI Director, Format, Templates, Palettes, Copy, Media -->
+      <aside class="inspector" data-i18n-aria="ariaInspector">
+        <div class="inspector-tabs" role="tablist" id="inspectorTabs">
+          <button type="button" role="tab" data-tab="design" aria-selected="true" data-i18n="tabDesign"></button>
+          <button type="button" role="tab" data-tab="copy" aria-selected="false" data-i18n="tabCopy"></button>
+          <button type="button" role="tab" data-tab="media" aria-selected="false" data-i18n="tabMedia"></button>
+        </div>
+
+        <div class="inspector-body">
+          <!-- Tab 1: AI Director + Format + Template + Palette -->
+          <section class="tab-panel" data-panel="design">
+            <div class="block ai-block">
+              <div class="block-head">
+                <span class="block-kicker" data-i18n="aiDirector"></span>
+                <span class="kbd-hint" data-i18n="enterHint"></span>
+              </div>
+              <textarea
+                id="aiBrief"
+                class="textarea"
+                rows="3"
+                data-i18n-placeholder="briefPlaceholder"
+              ></textarea>
+              <div class="row-actions">
+                <button type="button" class="btn btn-ink btn-full" id="btnGenCopy" data-i18n="genCopy"></button>
+              </div>
+              <div class="ai-art-box">
+                <label class="field-label" for="artPromptInput" data-i18n="artPromptLabel"></label>
+                <textarea
+                  id="artPromptInput"
+                  class="textarea textarea-sm"
+                  rows="2"
+                  data-i18n-placeholder="artPromptPlaceholder"
+                ></textarea>
+                <div class="ref-row">
+                  <label class="ref-upload" id="refUploadLabel">
+                    <input type="file" id="refFileInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+                    <span id="refFileStatus" data-i18n="addRefImage"></span>
+                  </label>
+                  <button type="button" class="btn-mini-clear" id="btnClearRef" hidden data-i18n="clear"></button>
+                </div>
+                <button type="button" class="btn btn-accent btn-full" id="btnGenArt" data-i18n="genArt"></button>
+              </div>
+            </div>
+
+            <div class="block">
+              <div class="block-head">
+                <span class="block-kicker" data-i18n="formatLabel"></span>
+              </div>
+              <div class="format-grid" id="formatGrid"></div>
+            </div>
+
+            <div class="block">
+              <div class="block-head">
+                <span class="block-kicker" data-i18n="templateLabel"></span>
+              </div>
+              <div class="template-grid" id="templateGrid"></div>
+            </div>
+
+            <div class="block">
+              <div class="block-head">
+                <span class="block-kicker" data-i18n="paletteLabel"></span>
+                <div class="custom-accent-wrap">
+                  <label class="accent-picker-label" for="customAccentInput" data-i18n="customAccent"></label>
+                  <input type="color" id="customAccentInput" class="color-swatch-input" value="#E54D2E" />
+                  <button type="button" class="btn-mini-clear" id="btnResetAccent" hidden data-i18n="reset"></button>
+                </div>
+              </div>
+              <div class="palette-grid" id="paletteGrid"></div>
+              <div class="bg-style-row">
+                <span class="field-label" data-i18n="bgStyleLabel"></span>
+                <div class="chip-row" id="bgStyleRow"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Tab 2: Copy & Typography -->
+          <section class="tab-panel" data-panel="copy" hidden>
+            <div class="block">
+              <div class="block-head">
+                <span class="block-kicker" data-i18n="contentLabel"></span>
+              </div>
+              <div class="field">
+                <label class="field-label" for="fTitle" data-i18n="fTitle"></label>
+                <input id="fTitle" class="input" type="text" maxlength="80" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="fEyebrow" data-i18n="fEyebrow"></label>
+                <input id="fEyebrow" class="input" type="text" maxlength="120" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="fHeadline" data-i18n="fHeadline"></label>
+                <textarea id="fHeadline" class="textarea" rows="3" maxlength="240"></textarea>
+              </div>
+              <div class="field">
+                <label class="field-label" for="fSubtitle" data-i18n="fSubtitle"></label>
+                <textarea id="fSubtitle" class="textarea" rows="3" maxlength="320"></textarea>
+              </div>
+              <div class="field">
+                <label class="field-label" for="fBadge" data-i18n="fBadge"></label>
+                <input id="fBadge" class="input" type="text" maxlength="80" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="fMeta" data-i18n="fMeta"></label>
+                <input id="fMeta" class="input" type="text" maxlength="180" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="fFooter" data-i18n="fFooter"></label>
+                <input id="fFooter" class="input" type="text" maxlength="120" />
+              </div>
+            </div>
+
+            <div class="block">
+              <div class="block-head">
+                <span class="block-kicker" data-i18n="typographyLabel"></span>
+              </div>
+              <div class="field">
+                <div class="slider-head">
+                  <label class="field-label" for="fTextScale" data-i18n="textScale"></label>
+                  <span class="mono-val" id="textScaleVal">100%</span>
+                </div>
+                <input id="fTextScale" class="range" type="range" min="0.75" max="1.35" step="0.02" value="1" />
+              </div>
+              <div class="field">
+                <span class="field-label" data-i18n="alignLabel"></span>
+                <div class="chip-row" id="alignRow"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Tab 3: Background Photo, Scrim, Focal Point, Brand Logo -->
+          <section class="tab-panel" data-panel="media" hidden>
+            <div class="block">
+              <div class="block-head">
+                <span class="block-kicker" data-i18n="bgArtworkLabel"></span>
+                <button type="button" class="btn-mini-clear" id="btnClearBg" hidden data-i18n="remove"></button>
+              </div>
+              <div class="dropzone" id="bgDropzone" tabindex="0" role="button">
+                <input type="file" id="bgFileInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+                <div class="dropzone-preview" id="bgThumbWrap" hidden>
+                  <img id="bgThumbImg" alt="" />
+                </div>
+                <span class="dropzone-text" id="bgDropText" data-i18n="dropBgHint"></span>
+              </div>
+
+              <div class="field">
+                <div class="slider-head">
+                  <label class="field-label" for="fScrim" data-i18n="scrimOpacity"></label>
+                  <span class="mono-val" id="scrimVal">42%</span>
+                </div>
+                <input id="fScrim" class="range" type="range" min="0" max="0.9" step="0.02" value="0.42" />
+              </div>
+
+              <div class="field">
+                <div class="slider-head">
+                  <label class="field-label" for="fFocalX" data-i18n="focalX"></label>
+                  <span class="mono-val" id="focalXVal">50%</span>
+                </div>
+                <input id="fFocalX" class="range" type="range" min="0" max="100" step="1" value="50" />
+              </div>
+
+              <div class="field">
+                <div class="slider-head">
+                  <label class="field-label" for="fFocalY" data-i18n="focalY"></label>
+                  <span class="mono-val" id="focalYVal">50%</span>
+                </div>
+                <input id="fFocalY" class="range" type="range" min="0" max="100" step="1" value="50" />
+              </div>
+
+              <div class="chip-row" id="focalPresets">
+                <button type="button" class="chip" data-fx="50" data-fy="15" data-i18n="focalTop"></button>
+                <button type="button" class="chip" data-fx="50" data-fy="50" data-i18n="focalCenter"></button>
+                <button type="button" class="chip" data-fx="50" data-fy="85" data-i18n="focalBottom"></button>
+                <button type="button" class="chip" data-fx="15" data-fy="50" data-i18n="focalLeft"></button>
+                <button type="button" class="chip" data-fx="85" data-fy="50" data-i18n="focalRight"></button>
+              </div>
+            </div>
+
+            <div class="block">
+              <div class="block-head">
+                <span class="block-kicker" data-i18n="logoLabel"></span>
+                <button type="button" class="btn-mini-clear" id="btnClearLogo" hidden data-i18n="remove"></button>
+              </div>
+              <div class="dropzone dropzone-compact" id="logoDropzone" tabindex="0" role="button">
+                <input type="file" id="logoFileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden />
+                <div class="dropzone-logo-preview" id="logoThumbWrap" hidden>
+                  <img id="logoThumbImg" alt="" />
+                </div>
+                <span class="dropzone-text" id="logoDropText" data-i18n="dropLogoHint"></span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- Center Stage: Tactile Print-Shop Drafting Mat & True-Aspect Live Poster -->
+      <section class="stage" data-i18n-aria="ariaStage">
+        <div class="stage-bar">
+          <div class="ruler-pill" id="dimensionPill">1080 × 1440 px · 3:4</div>
+          <div class="stage-tools">
+            <button type="button" class="btn btn-sm btn-ghost" id="btnShuffle" data-i18n="shuffleStyle"></button>
+            <button type="button" class="btn btn-sm btn-ghost" id="btnDuplicate" data-i18n="duplicate"></button>
+            <button type="button" class="btn btn-sm btn-ink" id="btnSave" data-i18n="saveNow"></button>
+          </div>
+        </div>
+
+        <div class="stage-viewport" id="stageViewport">
+          <div class="poster-frame" id="posterFrame"></div>
+        </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+      </section>
+
+      <!-- Right Gallery Drawer: Saved Creations History -->
+      <aside class="gallery" data-i18n-aria="ariaGallery">
+        <div class="gallery-head">
+          <span class="block-kicker" data-i18n="savedPosters"></span>
+          <span class="count-badge" id="posterCount">0</span>
+        </div>
+        <div class="gallery-list" id="galleryList"></div>
+      </aside>
     </main>
+
     <script type="module" src="./app.ts"></script>
   </body>
 </html>
