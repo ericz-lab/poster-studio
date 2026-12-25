@@ -24,5 +24,10 @@ An ai-space spec-2 app for designing editorial posters, social covers, and visua
 - **Models**: Call models only through `model.ts` with purpose tags (`copy`, `poster-art`). Never name a model in code.
 - **Timeouts**: Keep `idleTimeout: 255` in `server.ts` and `timeout: false` in `model.ts`.
 - **Three Page Rules**: Full-bleed edge-to-edge layout; complete `zh` & `en` dictionaries in `public/app.ts` (including `aria-label`, `title`, placeholders) with `中 / EN` toggle; `system -> light -> dark` theme toggle with `<head>` pre-paint script and dark CSS tokens written twice (`@media` and `[data-theme="dark"]`); responsive at `1440px` and `375px` with zero horizontal overflow.
+- **System bar.** Inside ai-space the page's header folds away and the panel's one bar stands over it.
+  Every control in the header the person needs carries `data-space-item` (`="main"` for the main
+  action, `="back"` for the way out of what is open), or it cannot be reached there; the logo, the name,
+  中 / EN and the theme button do not. Keep the `bar.js` line in `<head>` and the `space-bar` listener in
+  `app.ts` (docs/app-spec.md#the-system-bar in ai-space).
 - **No fixed hosts**: Relative URLs in `public/`, `SPACE_API_URL` on the server.
 - **Checks**: Run `bun test` before building with `space app build poster-studio`.

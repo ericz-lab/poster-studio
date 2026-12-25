@@ -1012,6 +1012,13 @@ $("#theme").addEventListener("click", () => {
   savePref("poster-studio.theme", theme);
   paintI18nAndTheme();
 });
+// In the system bar the panel's language and theme hold, and change while the page is open; not saved.
+addEventListener("space-bar", (e) => {
+  const panel = (e as CustomEvent<{ lang: Lang; theme: Theme }>).detail;
+  theme = panel.theme;
+  lang = panel.lang;
+  paintI18nAndTheme();
+});
 
 $("#mobileNav").addEventListener("click", (e) => {
   const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-pane]");

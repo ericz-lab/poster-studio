@@ -19,6 +19,8 @@
         d.lang = /^zh/i.test(l) ? "zh-CN" : "en";
       })();
     </script>
+    <!-- Inside Space the system bar stands over the page (docs/app-spec.md#the-system-bar in ai-space). -->
+    <script>if (self !== top && /^space-bar /.test(name)) document.write('<script src="/_space/bar.js"><\/script>');</script>
     <link rel="stylesheet" href="./style.css" />
     <!-- Time in use for the panel (docs/usage.md). Added at run time: the bundler cannot resolve /_space/. -->
     <script>(function(){var s=document.createElement("script");s.src="/_space/usage.js";s.defer=true;document.head.appendChild(s)})()</script>
@@ -26,19 +28,19 @@
     <script>(function(){var s=document.createElement("script");s.src="/_space/feedback.js";s.defer=true;document.head.appendChild(s)})()</script>
   </head>
   <body>
-    <header class="bar">
+    <header class="bar" data-space-bar>
       <div class="brand">
         <img class="logo" src="../icon.svg" alt="" />
         <div class="brand-meta">
           <h1 data-i18n="title"></h1>
-          <span class="save-pill" id="saveStatus" aria-live="polite"></span>
+          <span class="save-pill" id="saveStatus" data-space-item aria-live="polite"></span>
         </div>
       </div>
 
       <div class="bar-actions">
-        <button type="button" class="btn btn-ghost" id="btnNew" data-i18n="newPoster"></button>
-        <button type="button" class="btn btn-ink" id="btnExportSvg" data-i18n="exportSvg"></button>
-        <button type="button" class="btn btn-accent" id="btnExportPng" data-i18n="exportPng"></button>
+        <button type="button" class="btn btn-ghost" id="btnNew" data-space-item data-i18n="newPoster"></button>
+        <button type="button" class="btn btn-ink" id="btnExportSvg" data-space-item data-i18n="exportSvg"></button>
+        <button type="button" class="btn btn-accent" id="btnExportPng" data-space-item="main" data-i18n="exportPng"></button>
       </div>
 
       <div class="prefs">
